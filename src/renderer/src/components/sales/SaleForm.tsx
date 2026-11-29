@@ -12,6 +12,7 @@ import {
   taxaSugerida
 } from '../../utils/formas-de-pagamento'
 import { custoUnitarioDoItem } from '../../utils/itens-de-venda'
+import { feirasDaMaisRecente } from '../../utils/ordem-das-feiras'
 import { totalRecebido } from '../../utils/recebimentos'
 import { MENSAGEM_CLIENTE_OBRIGATORIA, normalizarNomeDaCliente } from '../../../../shared/clientes'
 import { diaLocal } from '../../../../shared/datas'
@@ -106,7 +107,7 @@ export default function SaleForm({
         return
       }
       setProducts(prods)
-      setFairs(frs)
+      setFairs(feirasDaMaisRecente(frs))
 
       if (sale) {
         const itemRows: ItemRow[] = sale.items.map((item) => {
@@ -332,8 +333,11 @@ export default function SaleForm({
         {/* Feira */}
         {channel === 'Feira' && (
           <div>
-            <label className="label">Feira</label>
+            <label className="label" htmlFor="venda-feira">
+              Feira
+            </label>
             <select
+              id="venda-feira"
               className="input"
               value={fairId}
               onChange={(e) => {

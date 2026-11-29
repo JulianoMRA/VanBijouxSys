@@ -624,7 +624,7 @@ export default function SaleForm({
             </div>
             {paymentMethod !== 'dinheiro' && feePercent > 0 && (
               <div className="flex justify-between text-micro text-clay-500">
-                <span>Taxa ({feePercent}%)</span>
+                <span>Taxa ({feePercent.toLocaleString('pt-BR')}%)</span>
                 <span className="font-medium tabular-nums">− {formatCurrency(feeAmount)}</span>
               </div>
             )}

@@ -15,6 +15,7 @@ import {
 import { dirname, join } from 'path'
 import { registro } from '../registro'
 import { closeDatabase, getDbPath, getSqlite } from './index'
+import { versaoAlvo } from './migrations'
 import {
   ehArquivoDeBackup,
   nomeDeBackup,
@@ -109,6 +110,17 @@ export function validarBackup(caminho: string): { ok: true } | { ok: false; erro
       .all()
     if (tabelas.length < 3) {
       return { ok: false, erro: 'O arquivo não é um backup do Van Bijoux Sys.' }
+    }
+    // Restaurado, o banco de uma versão mais nova faria o boot recusar o próprio banco
+    // (BancoMaisNovoQueOApp), e o app não abriria mais até alguém instalar a versão nova.
+    // Backup de versão anterior passa: o boot aplica as migrações que faltam.
+    if ((teste.pragma('user_version', { simple: true }) as number) > versaoAlvo()) {
+      return {
+        ok: false,
+        erro:
+          'Este backup foi feito por uma versão mais nova do Van Bijoux Sys. ' +
+          'Atualize o aplicativo em "Verificar atualizações" e tente restaurar de novo.'
+      }
     }
     return { ok: true }
   } catch (err) {

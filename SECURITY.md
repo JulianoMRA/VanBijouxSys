@@ -112,8 +112,9 @@ conferência humana dela.
   fechado reinicia o app com os dados que estavam em uso.
 - Os caminhos de exportar e restaurar são escolhidos em diálogo nativo aberto pelo
   processo principal. O renderer não envia caminho nenhum.
-- Antes de restaurar, o arquivo passa por `integrity_check` e precisa ter as tabelas
-  do app; a usuária confirma num segundo diálogo.
+- Antes de restaurar, o arquivo passa por `integrity_check`, precisa ter as tabelas
+  do app e não pode vir de uma versão mais nova que a instalada; a usuária confirma
+  num segundo diálogo.
 - Valor que vai para o SQL passa sempre por parâmetro, pelo Drizzle ou por `prepare`
   com `?`. O que se concatena são trechos fixos do código: nomes de tabela nas
   migrações e filtros de data do painel, montados com placeholders.

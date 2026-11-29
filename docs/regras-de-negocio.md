@@ -395,7 +395,11 @@ a cópia de antes de uma atualização sai uma vez por versão, e não a cada ve
 a checagem encontra a atualização já baixada.
 
 Restaurar tem três portas: escolher o arquivo, o app conferir que ele é mesmo um
-banco do Van Bijoux (integridade e tabelas) e a confirmação do aviso. O arquivo
+banco do Van Bijoux (integridade, tabelas e uma versão que o app conhece) e a
+confirmação do aviso. Backup feito por uma versão mais nova do app é recusado: o
+boot recusaria o banco restaurado, e o app não abriria mais até alguém instalar a
+versão nova. Backup de versão anterior passa, porque o boot aplica as migrações que
+faltam, com a cópia de antes de migrar. O arquivo
 escolhido é copiado antes do backup de segurança, porque a rotação pode apagá-lo:
 restaurar o mais antigo de uma pasta cheia falhava com o banco já fechado. A troca
 do arquivo é um rename na mesma pasta, feito de uma vez, e não uma cópia por cima
@@ -409,5 +413,7 @@ app volta com os dados que estavam em uso, em vez de ficar aberto sem banco.
 - **Prova**: `src/tests/backup-rules.test.ts` (nomes, cotas e a cópia do dia),
   `src/tests/integration/backup-arquivos.test.ts` (o `backup.ts` de verdade numa
   pasta temporária: restauração do mais antigo, falha depois de fechar o banco,
-  dez dias preservados, uma cópia por versão) e `src/tests/integration/backup-payload.test.ts` (o fluxo das três
+  dez dias preservados, uma cópia por versão), `src/tests/integration/backup-validacao.test.ts`
+  (a conferência do arquivo com o better-sqlite3 de verdade: versão atual, anterior e
+  mais nova, e banco de outro programa) e `src/tests/integration/backup-payload.test.ts` (o fluxo das três
   portas, incluindo arquivo inválido e aviso cancelado).

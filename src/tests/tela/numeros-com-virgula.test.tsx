@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Dashboard from '../../renderer/src/pages/Dashboard'
 import Sales from '../../renderer/src/pages/Sales'
+import SaleForm from '../../renderer/src/components/sales/SaleForm'
 import VariationDetailsModal from '../../renderer/src/components/products/VariationDetailsModal'
 import VariationForm from '../../renderer/src/components/products/VariationForm'
 import type { Product } from '../../shared/ipc/produtos'
@@ -166,5 +167,30 @@ describe('Vendas: porcentagem com vírgula', () => {
     render(<Sales />)
 
     expect(await screen.findByText('margem 12,5%')).toBeInTheDocument()
+  })
+})
+
+describe('SaleForm: taxa com vírgula', () => {
+  it('should_show_the_fee_percentage_with_a_decimal_comma_in_the_summary', async () => {
+    const usuaria = userEvent.setup()
+    const produto = {
+      id: 1,
+      name: 'Colar Aurora',
+      categoryName: 'Colar',
+      archivedAt: null,
+      variations: [variacaoFalsa({ id: 10, salePrice: 100 })]
+    } as Product
+    api.products.getAll.mockResolvedValue([produto])
+    render(<SaleForm onSave={vi.fn()} onClose={vi.fn()} />)
+
+    await usuaria.click(screen.getByRole('button', { name: 'WhatsApp' }))
+    await usuaria.selectOptions(await screen.findByLabelText('Produto'), '1')
+    await usuaria.selectOptions(screen.getByLabelText('Variação'), '10')
+    await usuaria.click(screen.getByRole('button', { name: 'Crédito' }))
+    const taxa = screen.getByLabelText(/^Taxa/)
+    await usuaria.clear(taxa)
+    await usuaria.type(taxa, '3,49')
+
+    expect(screen.getByText('Taxa (3,49%)')).toBeInTheDocument()
   })
 })

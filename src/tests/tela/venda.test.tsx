@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SaleForm from '../../renderer/src/components/sales/SaleForm'
 import { MENSAGEM_CLIENTE_OBRIGATORIA } from '../../shared/clientes'
+import type { Fair } from '../../shared/ipc/feiras'
 import type { Product } from '../../shared/ipc/produtos'
 import type { Sale } from '../../shared/ipc/vendas'
 import { instalarApiFalsa, variacaoFalsa, type ApiFalsa } from './ajuda/api-falsa'
@@ -79,6 +80,18 @@ beforeEach(() => {
   localStorage.clear()
 })
 
+const feira = (id: number, name: string, date: string): Fair => ({
+  id,
+  name,
+  location: 'Praça Central',
+  organizer: null,
+  date,
+  endDate: null,
+  enrollmentCost: 0,
+  additionalCosts: [],
+  createdAt: '2026-01-01'
+})
+
 async function escolherItem(usuaria: ReturnType<typeof userEvent.setup>): Promise<void> {
   await usuaria.selectOptions(await screen.findByLabelText('Produto'), '1')
   await usuaria.selectOptions(screen.getByLabelText('Variação'), '10')
@@ -140,6 +153,33 @@ describe('SaleForm: conferências antes de salvar', () => {
 
     expect(await screen.findByText('Selecione a feira correspondente.')).toBeInTheDocument()
     expect(api.sales.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('SaleForm: feiras', () => {
+  it('should_list_the_most_recent_fair_first', async () => {
+    // O processo principal devolve da mais antiga para a mais nova, e a feira da venda
+    // que ela está lançando ficava no fim de uma lista que só cresce.
+    api.fairs.getAll.mockResolvedValue([
+      feira(1, 'Feira de Março', '2026-03-14'),
+      feira(2, 'Feira de Julho', '2026-07-05'),
+      feira(3, 'Feira de Setembro', '2026-09-27')
+    ])
+    render(<SaleForm onSave={vi.fn()} onClose={vi.fn()} />)
+
+    const seletor = await screen.findByLabelText('Feira')
+    await within(seletor).findByRole('option', { name: /Feira de Setembro/ })
+
+    expect(
+      within(seletor)
+        .getAllByRole('option')
+        .map((opcao) => opcao.textContent)
+    ).toEqual([
+      'Selecione a feira…',
+      'Feira de Setembro — 27/09/2026',
+      'Feira de Julho — 05/07/2026',
+      'Feira de Março — 14/03/2026'
+    ])
   })
 })
 

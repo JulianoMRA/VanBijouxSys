@@ -142,8 +142,9 @@ cola do `updater.ts` com o electron-updater) seguem sem teste automatizado. O fl
 de atualização mora em `src/main/servicos/atualizacao.ts`, com teste; a instalação de
 verdade só se confere com uma release publicada. O `database/backup.ts` roda em
 `src/tests/integration/backup-arquivos.test.ts` numa pasta temporária, com o
-Electron e a API de backup do SQLite trocados; o `validarBackup`, que abre o arquivo
-pelo better-sqlite3, fica de fora.
+Electron e a API de backup do SQLite trocados. O `validarBackup` roda em
+`src/tests/integration/backup-validacao.test.ts` com o better-sqlite3 de verdade, que
+desde a 13 usa N-API e carrega no Node do vitest.
 
 ### Dependências
 

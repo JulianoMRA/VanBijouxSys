@@ -171,6 +171,18 @@ high), e o audit de produção foi de 6 alertas para 2. A linha 41 perdeu o supo
 (Chromium 152), com suporte até 2027-03-02; a próxima troca de major precisa sair
 antes disso.
 
+Em 2026-11-29 o `zod` foi de 4.6.5 para 4.6.7 por causa do GHSA-mrhx-c7xc-m3w5
+(high): um array grande o bastante, validado elemento por elemento, esgota a memória.
+A correção só para antes do parse quando o array tem tamanho máximo (`.max()` ou
+tamanho fixo), e os arrays dos canais não têm (receita da variação, itens da venda,
+custos da feira). O risco segue baixo porque só o documento do app chama os canais
+(`soDoDocumentoDoApp`); pôr um máximo neles é o que faria a correção valer aqui. A
+4.6.7 tem o mesmo código da 4.6.6: a versão saiu de novo depois que o repositório do
+`zod` teve commits maliciosos revertidos, que segundo os mantenedores nunca foram
+publicados no npm. O pacote foi conferido antes da troca: sem script de instalação,
+sem dependência, e a diferença para a 4.6.5 só no parse de array, `Set` e `Map` e nos
+tipos de record.
+
 ### Advisories aceitos
 
 Os dois do `react-router` 6.30.6, corrigidos só na 7.18. Revisar a cada release; a

@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.18.0] - 2026-11-29
+
+### Alterado
+
+- **Feiras no registro da venda**: com o canal Feira, a lista começa pela feira mais recente, e não mais pela mais antiga. Uma feira futura já cadastrada aparece acima da de hoje.
+
+### Corrigido
+
+- **Taxa no resumo da venda**: aparece com vírgula, como no resto do app ("Taxa (3,49%)").
+- **Restaurar backup de uma versão mais nova**: o app recusa o arquivo e pede para atualizar antes. Até aqui ele aceitava, reiniciava e não abria mais até alguém instalar a versão nova. Backup de versão anterior continua sendo restaurado normalmente.
+
+### Segurança
+
+- **Biblioteca de validação atualizada**: o zod, que confere os dados que a tela envia ao banco, foi para a 4.6.7 por causa de um alerta de segurança. O alcance da correção no app está no SECURITY.
+
+### Interno
+
+- RN-15 atualizada: a restauração confere a versão do backup.
+- A suíte de testes vai de 743 para 752, e a conferência do backup ganha testes com o SQLite de verdade.
+
+---
+
 ## [1.17.0] - 2026-09-28
 
 ### Corrigido
